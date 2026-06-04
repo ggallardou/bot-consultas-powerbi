@@ -1,0 +1,58 @@
+[
+  {
+    "id": 1,
+    "nombre": "Consulta Simple - RUTs con Beneficio Salud",
+    "solicitud": "Dame todos los RUTs que utilizaron el beneficio salud en mayo 2024",
+    "fuente_datos": "csv",
+    "descripcion": "Retorna lista de RUTs con beneficio de salud"
+  },
+  {
+    "id": 2,
+    "nombre": "Monto Total en Créditos Activos",
+    "solicitud": "¿Cuál es el monto total de créditos activos en el sistema?",
+    "fuente_datos": "mssql",
+    "descripcion": "Suma el monto de todos los créditos con estado activo"
+  },
+  {
+    "id": 3,
+    "nombre": "Afiliados Nuevos por Mes",
+    "solicitud": "Muestra el número de afiliados nuevos en cada mes del último año",
+    "fuente_datos": "bigquery",
+    "descripcion": "Agrupa por mes y cuenta afiliaciones nuevas"
+  },
+  {
+    "id": 4,
+    "nombre": "Beneficiarios por Tipo de Seguro",
+    "solicitud": "Cantidad de personas aseguradas por cada tipo de seguro",
+    "fuente_datos": "mssql",
+    "descripcion": "Agrupa seguros y cuenta beneficiarios por tipo"
+  },
+  {
+    "id": 5,
+    "nombre": "Gasto Total en Beneficios por Mes",
+    "solicitud": "¿Cuál fue el gasto total en beneficios para cada mes?",
+    "fuente_datos": "csv",
+    "descripcion": "Suma de montos de beneficios agrupados por mes"
+  },
+  {
+    "id": 6,
+    "nombre": "Combinada: Afiliados con Crédito y Beneficio",
+    "solicitud": "Afiliados que tienen crédito activo Y utilizaron beneficio en los últimos 3 meses",
+    "fuente_datos": "multi-fuente",
+    "descripcion": "Requiere JOIN entre BigQuery (afiliados), SQL Server (créditos) y CSV (beneficios)"
+  },
+  {
+    "id": 7,
+    "nombre": "Top 10 Mayores Créditos",
+    "solicitud": "Los 10 créditos más grandes que aún están activos",
+    "fuente_datos": "mssql",
+    "descripcion": "ORDER BY monto DESC LIMIT 10"
+  },
+  {
+    "id": 8,
+    "nombre": "Seguro con Mayor Vigencia",
+    "solicitud": "Seguros vigentes con fecha de vencimiento más lejana",
+    "fuente_datos": "mssql",
+    "descripcion": "Filtra vigentes y ordena por fecha de vencimiento"
+  }
+]
