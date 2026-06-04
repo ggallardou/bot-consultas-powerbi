@@ -1,0 +1,115 @@
+openai:
+  api_key: ${OPENAI_API_KEY}
+  model: gpt-4
+  temperature: 0.2
+  max_tokens: 2000
+
+datasources:
+  gcp_bigquery:
+    enabled: true
+    type: bigquery
+    project_id: ${GCP_PROJECT_ID}
+    credentials_path: ${GCP_CREDENTIALS_PATH}
+    dataset: afiliados_dataset
+    tables:
+      - afiliados
+    schema_info: |
+      Tabla afiliados:
+      - id (INT): ID único del afiliado
+      - rut (STRING): RUT del afiliado
+      - nombre (STRING): Nombre completo
+      - email (STRING): Email de contacto
+      - fecha_afiliacion (DATE): Fecha de afiliación
+      - estado (STRING): Estado del afiliado (activo/inactivo)
+
+  mssql_dwh:
+    enabled: true
+    type: mssql
+    server: ${MSSQL_SERVER}
+    database: ${MSSQL_DATABASE}
+    user: ${MSSQL_USER}
+    password: ${MSSQL_PASSWORD}
+    driver: ${MSSQL_DRIVER}
+    timeout: 30
+    tables:
+      - creditos
+      - seguros
+    schema_info: |
+      Tabla creditos:
+      - id_credito (INT): ID único
+      - rut (VARCHAR): RUT del cliente
+      - monto (DECIMAL): Monto del crédito
+      - fecha_inicio (DATE): Fecha de inicio
+      - fecha_termino (DATE): Fecha de término
+      - estado (VARCHAR): Estado (activo/pagado/vencido)
+      - tasa_interes (DECIMAL): Tasa de interés
+      
+      Tabla seguros:
+      - id_seguro (INT): ID único
+      - rut (VARCHAR): RUT del cliente
+      - tipo_seguro (VARCHAR): Tipo de seguro
+      - monto_cobertura (DECIMAL): Monto de cobertura
+      - fecha_inicio (DATE): Fecha de vigencia
+      - fecha_vencimiento (DATE): Fecha de vencimiento
+
+  csv_beneficios:
+    enabled: true
+    type: csv
+    path: ${CSV_PATH}
+    encoding: ${CSV_ENCODING}
+    table_name: beneficios
+    refresh_interval: ${CSV_REFRESH_INTERVAL}
+    schema_info: |
+      Tabla beneficios:
+      - rut (STRING): RUT del beneficiario
+      - tipo_beneficio (STRING): Tipo de beneficio (salud/educacion/vivienda/otro)
+      - monto (DECIMAL): Monto utilizado
+      - fecha_uso (DATE): Fecha de uso
+      - estado (STRING): Estado del beneficio
+
+powerbi:
+  tenant_id: ${POWERBI_TENANT_ID}
+  client_id: ${POWERBI_CLIENT_ID}
+  client_secret: ${POWERBI_CLIENT_SECRET}
+  workspace_id: ${POWERBI_WORKSPACE_ID}
+  dataset_id: ${POWERBI_DATASET_ID}
+  refresh_timeout: 600
+
+scheduler:
+  enabled: ${SCHEDULER_ENABLED}
+  time: ${SCHEDULER_TIME}
+  timezone: ${SCHEDULER_TIMEZONE}
+  queries:
+    - name: "Actualizar afiliados"
+      description: "Refresca tabla de afiliados desde BigQuery"
+      query: "SELECT * FROM afiliados WHERE fecha_afiliacion > DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY)"
+      destination_table: "afiliados"
+    
+    - name: "Actualizar créditos activos"
+      description: "Refresca créditos activos desde SQL Server"
+      query: "SELECT * FROM creditos WHERE estado = 'activo'"
+      destination_table: "creditos"
+    
+    - name: "Actualizar seguros"
+      description: "Refresca seguros vigentes desde SQL Server"
+      query: "SELECT * FROM seguros WHERE fecha_vencimiento > GETDATE()"
+      destination_table: "seguros"
+    
+    - name: "Actualizar beneficios"
+      description: "Refresca beneficios utilizados del último mes"
+      query: "SELECT * FROM beneficios WHERE MONTH(fecha_uso) = MONTH(GETDATE())"
+      destination_table: "beneficios"
+
+logging:
+  level: ${LOG_LEVEL}
+  file: ${LOG_FILE}
+  max_size: ${LOG_MAX_SIZE}
+  backup_count: ${LOG_BACKUP_COUNT}
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+cache:
+  enabled: ${CACHE_ENABLED}
+  ttl: ${CACHE_TTL}
+  backend: memory
+
+debug: ${DEBUG}
